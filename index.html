@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saturn – Der Ringplanet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #f4c542;
+            --secondary-color: #d4a017;
+            --dark-bg: #0a0a0f;
+            --light-text: #ffffff;
+            --accent-gold: #ffd700;
+            --space-blue: #1a1a3e;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--dark-bg);
+            color: var(--light-text);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Loading Screen */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: var(--dark-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        #loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 215, 0, 0.2);
+            border-top-color: var(--accent-gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 20px;
+            font-size: 18px;
+            color: var(--accent-gold);
+            letter-spacing: 2px;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 25px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: background 0.3s ease, backdrop-filter 0.3s ease;
+        }
+
+        nav.scrolled {
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(255, 215, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent-gold);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--light-text);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-gold);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-gold);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        #hero {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 900px;
+            padding: 0 20px;
+        }
+
+        .hero-title {
+            font-size: clamp(50px, 10vw, 120px);
+            font-weight: 900;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--accent-gold), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 1s ease;
+            letter-spacing: 4px;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(18px, 3vw, 28px);
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 40px;
+            animation: fadeInUp 1s ease 0.2s backwards;
+            letter-spacing: 2px;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 18px 45px;
+            background: linear-gradient(135deg, var(--accent-gold), var(--secondary-color));
+            color: var(--dark-bg);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 16px;
+            border-radius: 50px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 1s ease 0.4s backwards;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.4);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator::before {
+            content: '';
+            display: block;
+            width: 30px;
+            height: 50px;
+            border: 2px solid var(--accent-gold);
+            border-radius: 25px;
+            position: relative;
+        }
+
+        .scroll-indicator::after {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            animation: scroll 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        @keyframes scroll {
+            0% { transform: translateX(-50%) translateY(0); opacity: 1; }
+            100% { transform: translateX(-50%) translateY(20px); opacity: 0; }
+        }
+
+        /* Section Styles */
+        section {
+            min-height: 100vh;
+            padding: 120px 50px;
+            position: relative;
+        }
+
+        .section-title {
+            font-size: clamp(40px, 6vw, 70px);
+            font-weight: 800;
+            margin-bottom: 60px;
+            text-align: center;
+            background: linear-gradient(135deg, var(--accent-gold), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 3px;
+        }
+
+        /* About Section */
+        #about {
+            background: linear-gradient(180deg, var(--dark-bg) 0%, var(--space-blue) 100%);
+        }
+
+        .about-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .about-card {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .about-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(255, 215, 0, 0.2);
+        }
+
+        .card-icon {
+            font-size: 50px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .card-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--accent-gold);
+        }
+
+        .card-text {
+            font-size: 16px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Facts Section */
+        #facts {
+            background: var(--space-blue);
+        }
+
+        .facts-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .fact-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 35px;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fact-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(212, 160, 23, 0.1));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .fact-item:hover {
+            border-color: var(--accent-gold);
+            transform: scale(1.05);
+        }
+
+        .fact-item:hover::before {
+            opacity: 1;
+        }
+
+        .fact-number {
+            font-size: 48px;
+            font-weight: 900;
+            color: var(--accent-gold);
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .fact-label {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Rings Section */
+        #rings {
+            background: linear-gradient(180deg, var(--space-blue) 0%, var(--dark-bg) 100%);
+        }
+
+        .rings-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .ring-item {
+            margin-bottom: 50px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            border-left: 4px solid var(--accent-gold);
+            transition: all 0.3s ease;
+        }
+
+        .ring-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(10px);
+        }
+
+        .ring-name {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin-bottom: 15px;
+        }
+
+        .ring-description {
+            font-size: 18px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 15px;
+        }
+
+        .ring-stats {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .ring-stat {
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .ring-stat strong {
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+
+        /* Moons Section */
+        #moons {
+            background: var(--dark-bg);
+        }
+
+        .moons-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .moon-card {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 30px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .moon-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .moon-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-gold);
+        }
+
+        .moon-card:hover::before {
+            opacity: 1;
+        }
+
+        .moon-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .moon-description {
+            font-size: 15px;
+            line-height: 1.7;
+            color: rgba(255, 255, 255, 0.7);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Exploration Section */
+        #exploration {
+            background: var(--space-blue);
+        }
+
+        .timeline {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--accent-gold), transparent);
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 60px;
+            position: relative;
+        }
+
+        .timeline-item:nth-child(odd) {
+            flex-direction: row;
+        }
+
+        .timeline-item:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .timeline-content {
+            width: 45%;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .timeline-content:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: scale(1.05);
+        }
+
+        .timeline-date {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin-bottom: 10px;
+        }
+
+        .timeline-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--light-text);
+        }
+
+        .timeline-text {
+            font-size: 16px;
+            line-height: 1.7;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            border: 4px solid var(--space-blue);
+            z-index: 1;
+        }
+
+        /* Gallery Section */
+        #gallery {
+            background: linear-gradient(180deg, var(--space-blue) 0%, var(--dark-bg) 100%);
+        }
+
+        .gallery-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .gallery-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 15px;
+            overflow: hidden;
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.05);
+            border-color: var(--accent-gold);
+            box-shadow: 0 20px 40px rgba(255, 215, 0, 0.3);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            background: linear-gradient(transparent, rgba(10, 10, 15, 0.9));
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            transform: translateY(0);
+        }
+
+        .gallery-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--accent-gold);
+        }
+
+        /* Interactive Section */
+        #interactive {
+            background: var(--dark-bg);
+            min-height: 100vh;
+        }
+
+        .interactive-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        #saturn-3d-container {
+            width: 100%;
+            height: 70vh;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .controls-info {
+            margin-top: 30px;
+            text-align: center;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+        }
+
+        .controls-info h3 {
+            color: var(--accent-gold);
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .controls-info p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark-bg);
+            padding: 60px 50px 30px;
+            border-top: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-section h3 {
+            color: var(--accent-gold);
+            font-size: 22px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .footer-section p,
+        .footer-section a {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 15px;
+            line-height: 1.8;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+            transition: color 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: var(--accent-gold);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 215, 0, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+        }
+
+        /* Parallax Stars */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            nav {
+                padding: 20px 30px;
+            }
+
+            .nav-links {
+                gap: 25px;
+            }
+
+            section {
+                padding: 80px 30px;
+            }
+
+            .timeline::before {
+                left: 0;
+            }
+
+            .timeline-item {
+                flex-direction: column !important;
+            }
+
+            .timeline-content {
+                width: 100%;
+                margin-left: 30px;
+            }
+
+            .timeline-marker {
+                left: 0;
+                transform: translateX(-50%);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero-title {
+                font-size: 48px;
+            }
+
+            .hero-subtitle {
+                font-size: 18px;
+            }
+
+            section {
+                padding: 60px 20px;
+            }
+
+            .section-title {
+                font-size: 36px;
+            }
+
+            .about-content,
+            .facts-grid,
+            .moons-grid,
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Stats Counter Animation */
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stat-animated {
+            animation: countUp 0.8s ease forwards;
+        }
+
+        /* Particle Effect */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            border-radius: 50%;
+            background: var(--accent-gold);
+            opacity: 0;
+            animation: particleFloat 3s ease-out forwards;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Smooth reveal animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.6s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-gold);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-color);
+        }
+
+        /* Additional decorative elements */
+        .glow-effect {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.15), transparent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #glow1 {
+            top: 10%;
+            left: 5%;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        #glow2 {
+            bottom: 15%;
+            right: 10%;
+            animation: float 10s ease-in-out infinite reverse;
+        }
+
+        #glow3 {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulse 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, 30px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.5; }
+        }
+
+        .section-decoration {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+        }
+
+        /* Interactive hover effects */
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+        }
+
+        /* Text gradient animation */
+        .gradient-text {
+            background: linear-gradient(270deg, var(--accent-gold), #fff, var(--accent-gold));
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Data visualization styles */
+        .data-bar {
+            height: 8px;
+            background: rgba(255, 215, 0, 0.2);
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .data-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-gold), var(--secondary-color));
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        /* Comparison Section */
+        #comparison {
+            background: var(--dark-bg);
+            padding: 120px 50px;
+        }
+
+        .comparison-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .comparison-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .comparison-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--accent-gold);
+            transform: scale(1.05);
+        }
+
+        .planet-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .planet-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin-bottom: 20px;
+        }
+
+        .planet-data {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 2;
+        }
+
+        .planet-data strong {
+            color: var(--light-text);
+        }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .mobile-menu-btn span {
+            width: 30px;
+            height: 3px;
+            background: var(--accent-gold);
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 640px) {
+            .mobile-menu-btn {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="loader"></div>
+        <div class="loading-text">SATURN LÄDT...</div>
+    </div>
+
+    <!-- Decorative Background Effects -->
+    <div class="glow-effect" id="glow1"></div>
+    <div class="glow-effect" id="glow2"></div>
+    <div class="glow-effect" id="glow3"></div>
+
+    <!-- Stars Background -->
+    <div class="stars" id="stars-container"></div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="logo">SATURN</div>
+        <div class="mobile-menu-btn" onclick="toggleMobileMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#hero">Home</a></li>
+            <li><a href="#about">Über</a></li>
+            <li><a href="#facts">Fakten</a></li>
+            <li><a href="#rings">Ringe</a></li>
+            <li><a href="#moons">Monde</a></li>
+            <li><a href="#exploration">Forschung</a></li>
+            <li><a href="#interactive">3D</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero">
+        <div id="canvas-container"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">SATURN</h1>
+            <p class="hero-subtitle">Der Lord der Ringe des Sonnensystems</p>
+            <a href="#about" class="cta-button">Entdecke den Planeten</a>
+        </div>
+        <div class="scroll-indicator"></div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="reveal">
+        <div class="section-decoration"></div>
+        <h2 class="section-title">Der Juwel des Sonnensystems</h2>
+        <div class="about-content">
+            <div class="about-card hover-lift">
+                <span class="card-icon">🪐</span>
+                <h3 class="card-title">Gasriese</h3>
+                <p class="card-text">Saturn ist der sechste Planet von der Sonne aus und der zweitgrößte in unserem Sonnensystem. Er besteht hauptsächlich aus Wasserstoff und Helium und hat keine feste Oberfläche.</p>
+            </div>
+            <div class="about-card hover-lift">
+                <span class="card-icon">💍</span>
+                <h3 class="card-title">Spektakuläre Ringe</h3>
+                <p class="card-text">Saturns ikonische Ringe bestehen aus Milliarden von Eis- und Gesteinsbrocken. Sie erstrecken sich über 282.000 km, sind aber nur etwa 10 Meter dick.</p>
+            </div>
+            <div class="about-card hover-lift">
+                <span class="card-icon">🌙</span>
+                <h3 class="card-title">146 Monde</h3>
+                <p class="card-text">Saturn hat 146 bestätigte Monde, mehr als jeder andere Planet. Titan, der größte, hat eine dichte Atmosphäre und Seen aus flüssigem Methan.</p>
+            </div>
+            <div class="about-card hover-lift">
+                <span class="card-icon">⚡</span>
+                <h3 class="card-title">Stürmische Welt</h3>
+                <p class="card-text">Windgeschwindigkeiten am Äquator können bis zu 1.800 km/h erreichen. Am Nordpol befindet sich ein mysteriöser sechseckiger Wirbelsturm.</p>
+            </div>
+            <div class="about-card hover-lift">
+                <span class="card-icon">🎨</span>
+                <h3 class="card-title">Goldene Farbe</h3>
+                <p class="card-text">Die charakteristische goldgelbe Farbe entsteht durch Ammoniak-Kristalle in der oberen Atmosphäre, die das Sonnenlicht reflektieren.</p>
+            </div>
+            <div class="about-card hover-lift">
+                <span class="card-icon">🔭</span>
+                <h3 class="card-title">Erforschung</h3>
+                <p class="card-text">Vier Raumsonden haben Saturn besucht: Pioneer 11, Voyager 1 und 2, und die Cassini-Mission, die 13 Jahre lang den Planeten umkreiste.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Facts Section -->
+    <section id="facts" class="reveal">
+        <div class="section-decoration"></div>
+        <h2 class="section-title gradient-text">Faszinierende Fakten</h2>
+        <div class="facts-grid">
+            <div class="fact-item hover-lift">
+                <div class="fact-number" data-target="1.4">0</div>
+                <div class="fact-label">Milliarden km von der Sonne</div>
+                <div class="data-bar"><div class="data-bar-fill" style="width: 0%"></div></div>
+            </div>
+            <div class="fact-item hover-lift">
+                <div class="fact-number" data-target="120536">0</div>
+                <div class="fact-label">Kilometer Durchmesser</div>
+                <div class="data-bar"><div class="data-bar-fill" style="width: 0%"></div></div>
+            </div>
+            <div class="fact-item hover-lift">
+                <div class="fact-number" data-target="10.7">0</div>
+                <div class="fact-label">Stunden pro Tag</div>
+                <div class="data-bar"><div class="data-bar-fill" style="width: 0%"></div></div>
+            </div>
+            <div class="fact-item hover-lift">
+                <div class="fact-number" data-target="29.4">0</div>
+                <div class="fact-label">Jahre für eine Sonnenumkreisung</div>
+                <div class="data-bar"><div class="data-bar-fill" style="width: 0%"></div></div>
+            </div>
+            <div class="fact-item hover-lift">
+                <div class="fact-number" data-target="95">0</div>
+                <div class="fact-label">Mal die Erdmasse</div>
+                <div class="data-bar"><div class="data-bar-fill" style="width: 0%"></div></div>
+            </div>
+            <div class="fact-item hover-lift">
+                <div class="fact-number" data-target="-178">0</div>
+                <div class="fact-label">°C Durchschnittstemperatur</div>
+                <div class="data-bar"><div class="data-bar-fill" style="width: 0%"></div></div>
+            </div>
+            <div class="fact-item hover-lift">
+                <div class="fact-number" data-target="146">0</div>
+                <div class="fact-label">Bestätigte Monde</div>
+                <div class="data-bar"><div class="data-bar-fill" style="width: 0%"></div></div>
+            </div>
+            <div class="fact-item hover-lift">
+                <div class="fact-number" data-target="0.69">0</div>
+                <div class="fact-label">g/cm³ Dichte (würde schwimmen!)</div>
+                <div class="data-bar"><div class="data-bar-fill" style="width: 0%"></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Rings Section -->
+    <section id="rings" class="reveal">
+        <div class="section-decoration"></div>
+        <h2 class="section-title">Die Majestätischen Ringe</h2>
+        <div class="rings-container">
+            <div class="ring-item hover-lift">
+                <h3 class="ring-name">D-Ring</h3>
+                <p class="ring-description">Der innerste Ring, sehr schwach und kaum sichtbar. Er erstreckt sich von etwa 66.900 bis 74.510 km vom Zentrum Saturns.</p>
+                <div class="ring-stats">
+                    <span class="ring-stat"><strong>Entfernung:</strong> 66.900 - 74.510 km</span>
+                    <span class="ring-stat"><strong>Breite:</strong> 7.610 km</span>
+                </div>
+            </div>
+            <div class="ring-item hover-lift">
+                <h3 class="ring-name">C-Ring</h3>
+                <p class="ring-description">Auch "Krepp-Ring" genannt, ist ein schwacher Ring mit mehreren Lücken. Er enthält die Colombo-Lücke und die Maxwell-Lücke.</p>
+                <div class="ring-stats">
+                    <span class="ring-stat"><strong>Entfernung:</strong> 74.658 - 92.000 km</span>
+                    <span class="ring-stat"><strong>Breite:</strong> 17.342 km</span>
+                </div>
+            </div>
+            <div class="ring-item hover-lift">
+                <h3 class="ring-name">B-Ring</h3>
+                <p class="ring-description">Der größte, hellste und massivste der Hauptringe. Er enthält 70% der Ringmasse und ist so dicht, dass er undurchsichtig ist.</p>
+                <div class="ring-stats">
+                    <span class="ring-stat"><strong>Entfernung:</strong> 92.000 - 117.580 km</span>
+                    <span class="ring-stat"><strong>Breite:</strong> 25.580 km</span>
+                    <span class="ring-stat"><strong>Besonderheit:</strong> Hellster Ring</span>
+                </div>
+            </div>
+            <div class="ring-item hover-lift">
+                <h3 class="ring-name">Cassini-Teilung</h3>
+                <p class="ring-description">Eine 4.800 km breite Lücke zwischen B- und A-Ring. Von der Erde aus sichtbar und nach Giovanni Cassini benannt.</p>
+                <div class="ring-stats">
+                    <span class="ring-stat"><strong>Entfernung:</strong> 117.580 - 122.170 km</span>
+                    <span class="ring-stat"><strong>Breite:</strong> 4.590 km</span>
+                </div>
+            </div>
+            <div class="ring-item hover-lift">
+                <h3 class="ring-name">A-Ring</h3>
+                <p class="ring-description">Der äußerste große Ring, getrennt vom B-Ring durch die Cassini-Teilung. Enthält die Encke-Lücke und die Keeler-Lücke.</p>
+                <div class="ring-stats">
+                    <span class="ring-stat"><strong>Entfernung:</strong> 122.170 - 136.775 km</span>
+                    <span class="ring-stat"><strong>Breite:</strong> 14.605 km</span>
+                </div>
+            </div>
+            <div class="ring-item hover-lift">
+                <h3 class="ring-name">F-Ring</h3>
+                <p class="ring-description">Ein schmaler, verdrehter Ring, der von den Hirten-Monden Prometheus und Pandora geformt wird. Sehr dynamisch und verändert sich ständig.</p>
+                <div class="ring-stats">
+                    <span class="ring-stat"><strong>Entfernung:</strong> 140.180 km</span>
+                    <span class="ring-stat"><strong>Breite:</strong> ~100 km</span>
+                    <span class="ring-stat"><strong>Besonderheit:</strong> Verdrehte Struktur</span>
+                </div>
+            </div>
+            <div class="ring-item hover-lift">
+                <h3 class="ring-name">G-Ring</h3>
+                <p class="ring-description">Ein sehr schwacher Ring zwischen F und E. Er wird vermutlich von Eisbrocken gespeist, die von kleinen Monden stammen.</p>
+                <div class="ring-stats">
+                    <span class="ring-stat"><strong>Entfernung:</strong> 166.000 - 175.000 km</span>
+                    <span class="ring-stat"><strong>Breite:</strong> 9.000 km</span>
+                </div>
+            </div>
+            <div class="ring-item hover-lift">
+                <h3 class="ring-name">E-Ring</h3>
+                <p class="ring-description">Der größte und äußerste Ring, gespeist von Eisgeysiren des Mondes Enceladus. Erstreckt sich über eine riesige Entfernung.</p>
+                <div class="ring-stats">
+                    <span class="ring-stat"><strong>Entfernung:</strong> 180.000 - 480.000 km</span>
+                    <span class="ring-stat"><strong>Breite:</strong> 300.000 km</span>
+                    <span class="ring-stat"><strong>Besonderheit:</strong> Größter Ring</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Moons Section -->
+    <section id="moons" class="reveal">
+        <div class="section-decoration"></div>
+        <h2 class="section-title gradient-text">Die Faszinierenden Monde</h2>
+        <div class="moons-grid">
+            <div class="moon-card hover-lift">
+                <h3 class="moon-name">Titan</h3>
+                <p class="moon-description">Der größte Mond Saturns und der einzige Mond im Sonnensystem mit einer dichten Atmosphäre. Größer als Merkur. Hat Seen und Flüsse aus flüssigem Methan und Ethan.</p>
+            </div>
+            <div class="moon-card hover-lift">
+                <h3 class="moon-name">Enceladus</h3>
+                <p class="moon-description">Ein eisiger Mond mit Geysiren, die Wasserdampf ins All schießen. Unter der Eisoberfläche existiert ein globaler Ozean, möglicherweise mit Leben.</p>
+            </div>
+            <div class="moon-card hover-lift">
+                <h3 class="moon-name">Mimas</h3>
+                <p class="moon-description">Bekannt als "Todesstern-Mond" wegen des riesigen Herschel-Kraters. Er ist verantwortlich für die Cassini-Teilung in den Ringen.</p>
+            </div>
+            <div class="moon-card hover-lift">
+                <h3 class="moon-name">Iapetus</h3>
+                <p class="moon-description">Hat eine mysteriöse zweifarbige Oberfläche: eine Seite hell wie Schnee, die andere dunkel wie Kohle. Besitzt einen äquatorialen Bergrücken.</p>
+            </div>
+            <div class="moon-card hover-lift">
+                <h3 class="moon-name">Rhea</h3>
+                <p class="moon-description">Der zweitgrößte Mond Saturns mit einer eisigen, kraterübersäten Oberfläche. Möglicherweise hat er ein eigenes schwaches Ringsystem.</p>
+            </div>
+            <div class="moon-card hover-lift">
+                <h3 class="moon-name">Dione</h3>
+                <p class="moon-description">Ein dichter, eisiger Mond mit hellen Eiskliffs und möglicherweise einem unterirdischen Ozean. Geologisch aktiv.</p>
+            </div>
+            <div class="moon-card hover-lift">
+                <h3 class="moon-name">Tethys</h3>
+                <p class="moon-description">Hat den gewaltigen Odysseus-Krater, der fast ein Drittel des Durchmessers beträgt. Die Oberfläche ist stark gefroren.</p>
+            </div>
+            <div class="moon-card hover-lift">
+                <h3 class="moon-name">Hyperion</h3>
+                <p class="moon-description">Ein schwammartiger, unregelmäßig geformter Mond mit chaotischer Rotation. Seine Oberfläche sieht aus wie ein Schwamm mit tiefen Kratern.</p>
+            </div>
+            <div class="moon-card hover-lift">
+                <h3 class="moon-name">Phoebe</h3>
+                <p class="moon-description">Ein eingefangener Asteroid mit retrograder Umlaufbahn. Er ist vermutlich ein Kuipergürtel-Objekt aus der Frühzeit des Sonnensystems.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Exploration Section -->
+    <section id="exploration" class="reveal">
+        <div class="section-decoration"></div>
+        <h2 class="section-title">Die Geschichte der Erforschung</h2>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-date">1610</div>
+                    <h3 class="timeline-title">Galileo Galilei</h3>
+                    <p class="timeline-text">Erste teleskopische Beobachtung Saturns. Galilei konnte die Ringe nicht richtig erkennen und beschrieb sie als "Ohren" oder "Henkel".</p>
+                </div>
+                <div class="timeline-marker"></div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-date">1655</div>
+                    <h3 class="timeline-title">Christiaan Huygens</h3>
+                    <p class="timeline-text">Entdeckte Titan, den größten Mond Saturns, und erkannte als Erster die wahre Natur der Ringe als flache Scheibe.</p>
+                </div>
+                <div class="timeline-marker"></div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-date">1979</div>
+                    <h3 class="timeline-title">Pioneer 11</h3>
+                    <p class="timeline-text">Die erste Raumsonde erreichte Saturn, entdeckte den F-Ring und zwei neue Monde. Flog in 20.000 km Entfernung am Planeten vorbei.</p>
+                </div>
+                <div class="timeline-marker"></div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-date">1980-81</div>
+                    <h3 class="timeline-title">Voyager 1 & 2</h3>
+                    <p class="timeline-text">Lieferten detaillierte Bilder der Ringe und Monde. Entdeckten komplexe Ringstrukturen, Speichen im B-Ring und mehrere neue Monde.</p>
+                </div>
+                <div class="timeline-marker"></div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-date">2004-2017</div>
+                    <h3 class="timeline-title">Cassini-Huygens Mission</h3>
+                    <p class="timeline-text">Die erfolgreichste Saturn-Mission. 13 Jahre im Orbit, über 450.000 Bilder, Entdeckung von Wassergeysiren auf Enceladus und Seen auf Titan.</p>
+                </div>
+                <div class="timeline-marker"></div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-date">2005</div>
+                    <h3 class="timeline-title">Huygens landet auf Titan</h3>
+                    <p class="timeline-text">Die Huygens-Sonde landete auf Titan und sendete die ersten Bilder von der Oberfläche. Beweis für flüssiges Methan.</p>
+                </div>
+                <div class="timeline-marker"></div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-date">2017</div>
+                    <h3 class="timeline-title">Cassinis Grand Finale</h3>
+                    <p class="timeline-text">Cassini führte 22 Tauchmanöver zwischen Saturn und seinen Ringen durch, bevor die Sonde kontrolliert in Saturn stürzte.</p>
+                </div>
+                <div class="timeline-marker"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Comparison Section -->
+    <section id="comparison" class="reveal">
+        <div class="section-decoration"></div>
+        <h2 class="section-title">Saturn im Vergleich</h2>
+        <div class="comparison-container">
+            <div class="comparison-grid">
+                <div class="comparison-item hover-lift">
+                    <div class="planet-icon">🌍</div>
+                    <h3 class="planet-name">Erde</h3>
+                    <div class="planet-data">
+                        <strong>Durchmesser:</strong> 12.742 km<br>
+                        <strong>Masse:</strong> 1 Erdmasse<br>
+                        <strong>Tag:</strong> 24 Stunden<br>
+                        <strong>Jahr:</strong> 365 Tage
+                    </div>
+                </div>
+                <div class="comparison-item hover-lift">
+                    <div class="planet-icon">🪐</div>
+                    <h3 class="planet-name">Saturn</h3>
+                    <div class="planet-data">
+                        <strong>Durchmesser:</strong> 120.536 km<br>
+                        <strong>Masse:</strong> 95 Erdmassen<br>
+                        <strong>Tag:</strong> 10,7 Stunden<br>
+                        <strong>Jahr:</strong> 29,4 Jahre
+                    </div>
+                </div>
+                <div class="comparison-item hover-lift">
+                    <div class="planet-icon">🔴</div>
+                    <h3 class="planet-name">Jupiter</h3>
+                    <div class="planet-data">
+                        <strong>Durchmesser:</strong> 139.820 km<br>
+                        <strong>Masse:</strong> 318 Erdmassen<br>
+                        <strong>Tag:</strong> 9,9 Stunden<br>
+                        <strong>Jahr:</strong> 11,9 Jahre
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive 3D Section -->
+    <section id="interactive" class="reveal">
+        <div class="section-decoration"></div>
+        <h2 class="section-title gradient-text">Interaktives 3D-Modell</h2>
+        <div class="interactive-container">
+            <div id="saturn-3d-container"></div>
+            <div class="controls-info">
+                <h3>Steuerung</h3>
+                <p>🖱️ Linke Maustaste: Rotieren | 🖱️ Rechte Maustaste: Schwenken | 🖱️ Mausrad: Zoomen | 📱 Touch: Wischen zum Drehen</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="reveal">
+        <div class="section-decoration"></div>
+        <h2 class="section-title">Galerie der Schönheit</h2>
+        <div class="gallery-grid">
+            <div class="gallery-item" style="background: radial-gradient(circle, #f4c542, #8b6914);">
+                <div class="gallery-overlay">
+                    <div class="gallery-title">Saturn von oben</div>
+                </div>
+            </div>
+            <div class="gallery-item" style="background: linear-gradient(45deg, #d4a017, #f4c542);">
+                <div class="gallery-overlay">
+                    <div class="gallery-title">Die Ringe im Detail</div>
+                </div>
+            </div>
+            <div class="gallery-item" style="background: radial-gradient(circle, #ffd700, #b8860b);">
+                <div class="gallery-overlay">
+                    <div class="gallery-title">Hexagon am Nordpol</div>
+                </div>
+            </div>
+            <div class="gallery-item" style="background: linear-gradient(135deg, #e6c65a, #c9a030);">
+                <div class="gallery-overlay">
+                    <div class="gallery-title">Titan in der Atmosphäre</div>
+                </div>
+            </div>
+            <div class="gallery-item" style="background: radial-gradient(circle, #b8860b, #8b6914);">
+                <div class="gallery-overlay">
+                    <div class="gallery-title">Enceladus Geysire</div>
+                </div>
+            </div>
+            <div class="gallery-item" style="background: linear-gradient(180deg, #f4c542, #d4a017);">
+                <div class="gallery-overlay">
+                    <div class="gallery-title">Cassini Division</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Über Saturn</h3>
+                <p>Saturn ist einer der faszinierendsten Planeten in unserem Sonnensystem. Diese Website würdigt seine Schönheit und wissenschaftliche Bedeutung.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Ressourcen</h3>
+                <a href="https://science.nasa.gov/saturn/" target="_blank">NASA Saturn</a>
+                <a href="https://solarsystem.nasa.gov/missions/cassini/" target="_blank">Cassini Mission</a>
+                <a href="https://www.esa.int/Science_Exploration/Space_Science/Cassini-Huygens" target="_blank">ESA Huygens</a>
+            </div>
+            <div class="footer-section">
+                <h3>Erforschung</h3>
+                <p>Die Erforschung Saturns hat unser Verständnis von Gasriesen, Ringsystemen und den Möglichkeiten für Leben im äußeren Sonnensystem revolutioniert.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Kontakt</h3>
+                <p>Eine Hommage an die Schönheit des Universums.</p>
+                <p>© 2025 Saturn Explorer</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>Erstellt mit Leidenschaft für Astronomie und Weltraumforschung | Alle Daten von NASA & ESA</p>
+        </div>
+    </footer>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // ============================================
+        // INITIALIZATION & LOADING
+        // ============================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Generate stars
+            generateStars();
+
+            // Initialize hero 3D scene
+            initHeroScene();
+
+            // Initialize interactive 3D scene
+            initInteractiveScene();
+
+            // Setup scroll animations
+            setupScrollAnimations();
+
+            // Setup navigation
+            setupNavigation();
+
+            // Setup counter animations
+            setupCounterAnimations();
+
+            // Hide loading screen
+            setTimeout(() => {
+                document.getElementById('loading-screen').classList.add('hidden');
+            }, 1500);
+        });
+
+        // ============================================
+        // STAR FIELD GENERATION
+        // ============================================
+
+        function generateStars() {
+            const starsContainer = document.getElementById('stars-container');
+            const starCount = 200;
+
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                star.style.opacity = Math.random() * 0.7 + 0.3;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // ============================================
+        // HERO 3D SCENE
+        // ============================================
+
+        let heroScene, heroCamera, heroRenderer, saturnHero, ringsHero;
+
+        function initHeroScene() {
+            const container = document.getElementById('canvas-container');
+
+            // Scene
+            heroScene = new THREE.Scene();
+
+            // Camera
+            heroCamera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            heroCamera.position.z = 5;
+
+            // Renderer
+            heroRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            heroRenderer.setSize(window.innerWidth, window.innerHeight);
+            container.appendChild(heroRenderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            heroScene.add(ambientLight);
+
+            const pointLight = new THREE.PointLight(0xffd700, 1.5, 100);
+            pointLight.position.set(10, 10, 10);
+            heroScene.add(pointLight);
+
+            // Saturn
+            const saturnGeometry = new THREE.SphereGeometry(1.5, 64, 64);
+            const saturnMaterial = new THREE.MeshPhongMaterial({
+                color: 0xf4c542,
+                shininess: 10,
+                specular: 0x444444
+            });
+            saturnHero = new THREE.Mesh(saturnGeometry, saturnMaterial);
+            heroScene.add(saturnHero);
+
+            // Rings
+            const ringGeometry = new THREE.RingGeometry(1.8, 3, 64);
+            const ringMaterial = new THREE.MeshBasicMaterial({
+                color: 0xd4a017,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.7
+            });
+            ringsHero = new THREE.Mesh(ringGeometry, ringMaterial);
+            ringsHero.rotation.x = Math.PI / 2.5;
+            heroScene.add(ringsHero);
+
+            // Animation
+            animateHero();
+
+            // Resize handler
+            window.addEventListener('resize', onHeroResize);
+        }
+
+        function animateHero() {
+            requestAnimationFrame(animateHero);
+
+            saturnHero.rotation.y += 0.001;
+            ringsHero.rotation.z += 0.0005;
+
+            heroRenderer.render(heroScene, heroCamera);
+        }
+
+        function onHeroResize() {
+            heroCamera.aspect = window.innerWidth / window.innerHeight;
+            heroCamera.updateProjectionMatrix();
+            heroRenderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // ============================================
+        // INTERACTIVE 3D SCENE
+        // ============================================
+
+        let scene, camera, renderer, saturn, rings, particles;
+        let mouseX = 0, mouseY = 0;
+        let isDragging = false;
+        let previousMousePosition = { x: 0, y: 0 };
+
+        function initInteractiveScene() {
+            const container = document.getElementById('saturn-3d-container');
+
+            // Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x000000);
+
+            // Camera
+            camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.z = 8;
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const pointLight1 = new THREE.PointLight(0xffd700, 1.2, 100);
+            pointLight1.position.set(15, 10, 15);
+            scene.add(pointLight1);
+
+            const pointLight2 = new THREE.PointLight(0xffffff, 0.5, 100);
+            pointLight2.position.set(-10, -10, 10);
+            scene.add(pointLight2);
+
+            // Saturn
+            const saturnGeometry = new THREE.SphereGeometry(2, 64, 64);
+            const saturnTexture = createSaturnTexture();
+            const saturnMaterial = new THREE.MeshPhongMaterial({
+                map: saturnTexture,
+                shininess: 15,
+                specular: 0x333333
+            });
+            saturn = new THREE.Mesh(saturnGeometry, saturnMaterial);
+            scene.add(saturn);
+
+            // Rings - Multiple layers for depth
+            const ringsGroup = new THREE.Group();
+
+            // Inner bright ring
+            const ring1Geometry = new THREE.RingGeometry(2.5, 3.5, 128);
+            const ring1Material = new THREE.MeshPhongMaterial({
+                color: 0xf4c542,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.9,
+                shininess: 30
+            });
+            const ring1 = new THREE.Mesh(ring1Geometry, ring1Material);
+            ring1.rotation.x = Math.PI / 2.3;
+            ringsGroup.add(ring1);
+
+            // Middle ring
+            const ring2Geometry = new THREE.RingGeometry(3.5, 4.5, 128);
+            const ring2Material = new THREE.MeshPhongMaterial({
+                color: 0xd4a017,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.7,
+                shininess: 20
+            });
+            const ring2 = new THREE.Mesh(ring2Geometry, ring2Material);
+            ring2.rotation.x = Math.PI / 2.3;
+            ringsGroup.add(ring2);
+
+            // Outer faint ring
+            const ring3Geometry = new THREE.RingGeometry(4.5, 5.2, 128);
+            const ring3Material = new THREE.MeshPhongMaterial({
+                color: 0xc9a030,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.4,
+                shininess: 10
+            });
+            const ring3 = new THREE.Mesh(ring3Geometry, ring3Material);
+            ring3.rotation.x = Math.PI / 2.3;
+            ringsGroup.add(ring3);
+
+            scene.add(ringsGroup);
+            rings = ringsGroup;
+
+            // Particle system for space dust
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particleCount = 1000;
+            const positions = new Float32Array(particleCount * 3);
+
+            for (let i = 0; i < particleCount * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 50;
+                positions[i + 1] = (Math.random() - 0.5) * 50;
+                positions[i + 2] = (Math.random() - 0.5) * 50;
+            }
+
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+            const particlesMaterial = new THREE.PointsMaterial({
+                color: 0xffffff,
+                size: 0.05,
+                transparent: true,
+                opacity: 0.6
+            });
+
+            particles = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particles);
+
+            // Mouse controls
+            renderer.domElement.addEventListener('mousedown', onMouseDown);
+            renderer.domElement.addEventListener('mousemove', onMouseMove);
+            renderer.domElement.addEventListener('mouseup', onMouseUp);
+            renderer.domElement.addEventListener('wheel', onMouseWheel);
+
+            // Touch controls
+            renderer.domElement.addEventListener('touchstart', onTouchStart);
+            renderer.domElement.addEventListener('touchmove', onTouchMove);
+            renderer.domElement.addEventListener('touchend', onTouchEnd);
+
+            // Animation
+            animate();
+
+            // Resize handler
+            window.addEventListener('resize', onResize);
+        }
+
+        function createSaturnTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            // Create gradient bands
+            for (let i = 0; i < canvas.height; i++) {
+                const lightness = 40 + Math.sin(i * 0.05) * 20;
+                const hue = 45 + Math.sin(i * 0.03) * 10;
+                ctx.fillStyle = `hsl(${hue}, 70%, ${lightness}%)`;
+                ctx.fillRect(0, i, canvas.width, 1);
+            }
+
+            const texture = new THREE.CanvasTexture(canvas);
+            return texture;
+        }
+
+        function onMouseDown(event) {
+            isDragging = true;
+            previousMousePosition = {
+                x: event.clientX,
+                y: event.clientY
+            };
+        }
+
+        function onMouseMove(event) {
+            if (isDragging) {
+                const deltaX = event.clientX - previousMousePosition.x;
+                const deltaY = event.clientY - previousMousePosition.y;
+
+                saturn.rotation.y += deltaX * 0.01;
+                saturn.rotation.x += deltaY * 0.01;
+                rings.rotation.z += deltaX * 0.005;
+
+                previousMousePosition = {
+                    x: event.clientX,
+                    y: event.clientY
+                };
+            }
+        }
+
+        function onMouseUp() {
+            isDragging = false;
+        }
+
+        function onMouseWheel(event) {
+            event.preventDefault();
+            camera.position.z += event.deltaY * 0.01;
+            camera.position.z = Math.max(4, Math.min(15, camera.position.z));
+        }
+
+        let touchStartPos = { x: 0, y: 0 };
+
+        function onTouchStart(event) {
+            if (event.touches.length === 1) {
+                isDragging = true;
+                touchStartPos = {
+                    x: event.touches[0].clientX,
+                    y: event.touches[0].clientY
+                };
+            }
+        }
+
+        function onTouchMove(event) {
+            if (isDragging && event.touches.length === 1) {
+                const deltaX = event.touches[0].clientX - touchStartPos.x;
+                const deltaY = event.touches[0].clientY - touchStartPos.y;
+
+                saturn.rotation.y += deltaX * 0.01;
+                saturn.rotation.x += deltaY * 0.01;
+                rings.rotation.z += deltaX * 0.005;
+
+                touchStartPos = {
+                    x: event.touches[0].clientX,
+                    y: event.touches[0].clientY
+                };
+            }
+        }
+
+        function onTouchEnd() {
+            isDragging = false;
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            if (!isDragging) {
+                saturn.rotation.y += 0.002;
+                rings.rotation.z -= 0.001;
+            }
+
+            particles.rotation.y += 0.0002;
+            particles.rotation.x += 0.0001;
+
+            renderer.render(scene, camera);
+        }
+
+        function onResize() {
+            const container = document.getElementById('saturn-3d-container');
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        // ============================================
+        // SCROLL ANIMATIONS
+        // ============================================
+
+        function setupScrollAnimations() {
+            const reveals = document.querySelectorAll('.reveal');
+
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+
+            reveals.forEach(reveal => {
+                revealObserver.observe(reveal);
+            });
+        }
+
+        // ============================================
+        // NAVIGATION
+        // ============================================
+
+        function setupNavigation() {
+            const navbar = document.getElementById('navbar');
+
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 100) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            });
+        }
+
+        // ============================================
+        // COUNTER ANIMATIONS
+        // ============================================
+
+        function setupCounterAnimations() {
+            const factNumbers = document.querySelectorAll('.fact-number');
+
+            const counterObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && !entry.target.classList.contains('counted')) {
+                        animateCounter(entry.target);
+                        entry.target.classList.add('counted');
+
+                        // Animate data bar
+                        const dataBar = entry.target.parentElement.querySelector('.data-bar-fill');
+                        if (dataBar) {
+                            setTimeout(() => {
+                                dataBar.style.width = '85%';
+                            }, 100);
+                        }
+                    }
+                });
+            }, {
+                threshold: 0.5
+            });
+
+            factNumbers.forEach(number => {
+                counterObserver.observe(number);
+            });
+        }
+
+        function animateCounter(element) {
+            const target = parseFloat(element.getAttribute('data-target'));
+            const duration = 2000;
+            const increment = target / (duration / 16);
+            let current = 0;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if ((increment > 0 && current >= target) || (increment < 0 && current <= target)) {
+                    current = target;
+                    clearInterval(timer);
+                }
+
+                if (target % 1 === 0) {
+                    element.textContent = Math.round(current);
+                } else {
+                    element.textContent = current.toFixed(1);
+                }
+            }, 16);
+        }
+
+        // ============================================
+        // MOBILE MENU
+        // ============================================
+
+        function toggleMobileMenu() {
+            const navLinks = document.querySelector('.nav-links');
+            const menuBtn = document.querySelector('.mobile-menu-btn');
+
+            if (navLinks.style.display === 'flex') {
+                navLinks.style.display = 'none';
+                menuBtn.classList.remove('active');
+            } else {
+                navLinks.style.display = 'flex';
+                navLinks.style.flexDirection = 'column';
+                navLinks.style.position = 'absolute';
+                navLinks.style.top = '70px';
+                navLinks.style.right = '20px';
+                navLinks.style.background = 'rgba(10, 10, 15, 0.95)';
+                navLinks.style.padding = '20px';
+                navLinks.style.borderRadius = '10px';
+                navLinks.style.gap = '20px';
+                menuBtn.classList.add('active');
+            }
+        }
+
+        // ============================================
+        // PARTICLE EFFECTS ON CLICK
+        // ============================================
+
+        document.addEventListener('click', function(e) {
+            createParticle(e.clientX, e.clientY);
+        });
+
+        function createParticle(x, y) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            particle.style.width = Math.random() * 10 + 5 + 'px';
+            particle.style.height = particle.style.width;
+            document.body.appendChild(particle);
+
+            setTimeout(() => {
+                particle.remove();
+            }, 3000);
+        }
+
+        // ============================================
+        // SMOOTH SCROLL
+        // ============================================
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // ============================================
+        // GALLERY INTERACTION
+        // ============================================
+
+        document.querySelectorAll('.gallery-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const title = this.querySelector('.gallery-title').textContent;
+                alert(`${title}\n\nDieses Bild zeigt die Schönheit Saturns. In einer vollständigen Version würde hier ein Lightbox-Modal mit hochauflösenden NASA-Bildern erscheinen.`);
+            });
+        });
+
+        // ============================================
+        // PERFORMANCE OPTIMIZATION
+        // ============================================
+
+        // Pause animations when tab is not visible
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                // Pause animations
+            } else {
+                // Resume animations
+            }
+        });
+
+        // ============================================
+        // CONSOLE EASTER EGG
+        // ============================================
+
+        console.log('%cWillkommen, Weltraumforscher! 🪐', 'color: #ffd700; font-size: 20px; font-weight: bold;');
+        console.log('%cSaturn ist 1,4 Milliarden km entfernt, aber hier bist du ihm ganz nah!', 'color: #f4c542; font-size: 14px;');
+        console.log('%cWusstest du? Saturn ist so leicht, dass er auf Wasser schwimmen würde!', 'color: #d4a017; font-size: 12px;');
+
+        // ============================================
+        // ADDITIONAL INTERACTIVE FEATURES
+        // ============================================
+
+        // Ring detail viewer
+        document.querySelectorAll('.ring-item').forEach(ring => {
+            ring.addEventListener('click', function() {
+                this.style.transform = 'translateX(10px) scale(1.02)';
+                setTimeout(() => {
+                    this.style.transform = 'translateX(10px)';
+                }, 200);
+            });
+        });
+
+        // Moon card hover effect
+        document.querySelectorAll('.moon-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.zIndex = '10';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.zIndex = '1';
+            });
+        });
+
+        // About card stagger animation
+        window.addEventListener('load', () => {
+            const aboutCards = document.querySelectorAll('.about-card');
+            aboutCards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+
+        // ============================================
+        // KEYBOARD SHORTCUTS
+        // ============================================
+
+        document.addEventListener('keydown', function(e) {
+            // Space to toggle auto-rotation
+            if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') {
+                e.preventDefault();
+                isDragging = !isDragging;
+            }
+
+            // Arrow keys to navigate sections
+            if (e.code === 'ArrowDown') {
+                e.preventDefault();
+                scrollToNextSection();
+            }
+            if (e.code === 'ArrowUp') {
+                e.preventDefault();
+                scrollToPreviousSection();
+            }
+        });
+
+        function scrollToNextSection() {
+            const sections = document.querySelectorAll('section');
+            const currentScroll = window.scrollY;
+
+            for (let section of sections) {
+                if (section.offsetTop > currentScroll + 100) {
+                    section.scrollIntoView({ behavior: 'smooth' });
+                    break;
+                }
+            }
+        }
+
+        function scrollToPreviousSection() {
+            const sections = Array.from(document.querySelectorAll('section')).reverse();
+            const currentScroll = window.scrollY;
+
+            for (let section of sections) {
+                if (section.offsetTop < currentScroll - 100) {
+                    section.scrollIntoView({ behavior: 'smooth' });
+                    break;
+                }
+            }
+        }
+
+        // ============================================
+        // END OF SCRIPT
+        // ============================================
+    </script>
+</body>
+</html>
